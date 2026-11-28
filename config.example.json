@@ -1,0 +1,9 @@
+{
+  "log_file": null,
+  "log_format": "text",
+  "log_mouse_movement": false,
+  "max_bytes": 10485760,
+  "max_backups": 5,
+  "hotkey": "<ctrl>+<alt>+k",
+  "flush_interval": 0.0
+}
