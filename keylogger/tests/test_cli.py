@@ -184,3 +184,30 @@ def test_main_stops_the_tray_and_controller_on_exit(fakes):
     )
     assert trays[0].stopped is True
     assert controllers[0].started is False
+
+
+def test_main_reports_a_failing_log_sink(tmp_path, fakes, capsys, monkeypatch):
+    """A log write that fails must be reported, not silently swallowed.
+
+    A monitoring tool that loses every line while the tray still shows
+    "active" is worse than one that stops: the operator believes they are
+    being recorded when they are not.
+    """
+    from keylogger import cli
+
+    tray_factory, controller_factory, _, _ = fakes
+
+    def failing_write(self, event):
+        raise OSError("disk is full")
+
+    monkeypatch.setattr(cli.LogWriter, "write", failing_write)
+
+    status = main(
+        ["--log-file", str(tmp_path / "keylog.log"), "--duration", "0"],
+        tray_factory=tray_factory,
+        controller_factory=controller_factory,
+    )
+    captured = capsys.readouterr()
+    assert "disk is full" in captured.err
+    assert status != 0
+

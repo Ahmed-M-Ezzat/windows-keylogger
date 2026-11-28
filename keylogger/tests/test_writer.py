@@ -2,6 +2,8 @@
 
 from datetime import datetime, timezone
 
+import pytest
+
 from keylogger.events import Event
 from keylogger.writer import LogWriter
 
@@ -38,6 +40,44 @@ def test_parent_directory_is_created(tmp_path):
     with LogWriter(path) as writer:
         writer.write(make_event())
     assert path.exists()
+
+
+def test_log_directory_is_private_to_the_owner(tmp_path):
+    """The log directory is created with mode 0o700 (POSIX)."""
+    import os
+    import stat
+
+    directory = tmp_path / "private"
+    path = directory / "keylog.log"
+    with LogWriter(path) as writer:
+        writer.write(make_event())
+    if os.name == "nt":
+        pytest.skip("POSIX permission bits do not apply on Windows")
+    assert stat.S_IMODE(directory.stat().st_mode) == 0o700
+
+
+def test_log_directory_creation_requests_private_mode(tmp_path, monkeypatch):
+    """The creation call must ask for 0o700 on every platform.
+
+    POSIX permission bits are meaningless on Windows, so the mode argument
+    is verified directly rather than through the resulting file system.
+    """
+    import pathlib
+
+    requested_modes = []
+    original_mkdir = pathlib.Path.mkdir
+
+    def recording_mkdir(self, *args, **kwargs):
+        requested_modes.append(kwargs.get("mode"))
+        return original_mkdir(self, *args, **kwargs)
+
+    monkeypatch.setattr(pathlib.Path, "mkdir", recording_mkdir)
+
+    path = tmp_path / "private" / "keylog.log"
+    with LogWriter(path) as writer:
+        writer.write(make_event())
+
+    assert 0o700 in requested_modes
 
 
 def test_rotation_moves_file_to_dot_one(tmp_path):

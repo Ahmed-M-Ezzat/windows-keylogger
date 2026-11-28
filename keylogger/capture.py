@@ -59,7 +59,10 @@ class CaptureController:
         """Start the keyboard and mouse listeners."""
         from pynput import keyboard, mouse
 
-        keyboard_listener = keyboard.Listener(on_press=self.on_press)
+        keyboard_listener = keyboard.Listener(
+            on_press=self.on_press,
+            on_release=self.on_release,
+        )
         mouse_listener = mouse.Listener(
             on_click=self.on_click,
             on_scroll=self.on_scroll,
@@ -86,6 +89,16 @@ class CaptureController:
         token = self.key_state.press(key_name, char, time.monotonic())
         if token is not None:
             self._emit("KEY", {"key": token})
+
+    def on_release(self, key: object) -> None:
+        """Handle a key release.
+
+        Releasing a modifier discards the pending modifier set, so a
+        modifier that was tapped and let go never prefixes a later
+        keystroke.
+        """
+        key_name, _ = describe_key(key)
+        self.key_state.release(key_name)
 
     def on_click(self, x: float, y: float, button: object, pressed: bool) -> None:
         """Handle a mouse click; only the press is logged."""

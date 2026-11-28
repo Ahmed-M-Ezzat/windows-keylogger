@@ -18,6 +18,21 @@ from keylogger.events import Event, format_event
 __all__ = ["LogWriter"]
 
 
+def _restrict_to_owner(path: Path) -> None:
+    """Best-effort removal of group/other access from a file.
+
+    Only meaningful on POSIX; Windows uses ACLs and ``os.chmod`` there
+    only toggles a read-only flag.  Failures are ignored: a restrictive
+    mode that cannot be applied must not stop the tool from logging.
+    """
+    if os.name == "nt":
+        return
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
 class LogWriter:
     """Appends formatted events to a log file, rotating it when it grows."""
 
@@ -68,8 +83,12 @@ class LogWriter:
 
     def _ensure_open(self) -> None:
         if self._handle is None:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
+            # The log holds everything typed on the machine, including
+            # passwords, so the directory is private to the owner.  The
+            # mode is ignored on Windows, which has its own ACL model.
+            self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             self._handle = open(self.path, "a", encoding="utf-8", newline="\n")
+            _restrict_to_owner(self.path)
 
     def _close_handle(self) -> None:
         if self._handle is not None:

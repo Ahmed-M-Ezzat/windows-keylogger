@@ -116,3 +116,13 @@ def test_event_timestamp_comes_from_the_clock():
 def test_stop_is_safe_before_start():
     controller, _ = make_controller()
     controller.stop()
+
+
+def test_modifier_release_drops_pending_prefix():
+    """If a modifier is released before the next key, the prefix is dropped."""
+    controller, events = make_controller()
+    controller.on_press(FakeKey("ctrl"))
+    controller.on_release(FakeKey("ctrl"))  # <-- this is the new handler
+    controller.on_press(FakeKeyCode("c"))
+    assert len(events) == 1
+    assert events[0].details["key"] == "c"

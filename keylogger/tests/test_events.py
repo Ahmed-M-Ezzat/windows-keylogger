@@ -104,6 +104,20 @@ def test_modifier_released_before_key_drops_the_prefix():
     assert state.press("c", "c", now=0.5) == "c"
 
 
+def test_releasing_a_modifier_not_in_the_set_keeps_the_prefix():
+    """A release only discards the set if that modifier is in it.
+
+    Holding ctrl, typing ``c`` (which flushes and clears the set), then
+    pressing alt and releasing ctrl must still yield ``<ALT>+s``.
+    """
+    state = KeyState()
+    state.press("ctrl", None, now=0.0)
+    assert state.press("c", "c", now=0.1) == "<CTRL>+c"
+    state.press("alt", None, now=0.2)
+    state.release("ctrl")
+    assert state.press("s", "s", now=0.3) == "<ALT>+s"
+
+
 def test_modifier_prefix_expires_after_timeout():
     state = KeyState(timeout_seconds=2.0)
     state.press("ctrl", None, now=0.0)

@@ -111,7 +111,7 @@ def main(
     writer: LogWriter | None = None
 
     if args.dry_run:
-        def sink(event: Event) -> None:
+        def raw_sink(event: Event) -> None:
             print(format_event(event, config.log_format))
     else:
         writer = LogWriter(
@@ -121,17 +121,33 @@ def main(
             max_backups=config.max_backups,
             flush_interval=config.flush_interval,
         )
-        sink = writer.write
+        raw_sink = writer.write
+
+    # A log write can fail (disk full, permissions revoked, file locked).
+    # pynput catches exceptions raised in a listener callback and simply
+    # skips the event, so an unguarded sink would stop logging silently
+    # while the tray still showed "active".  The guard keeps the tool
+    # alive and reports the failure once, on stderr.
+    write_failures = 0
+
+    def sink(event: Event) -> None:
+        nonlocal write_failures
+        try:
+            raw_sink(event)
+        except Exception as exc:
+            write_failures += 1
+            if write_failures == 1:
+                print(
+                    f"error: could not write to the log file {log_file}: {exc}",
+                    file=sys.stderr,
+                )
 
     stop_event = threading.Event()
     state = {"capturing": True}
     tray_icon: object | None = None
 
     def emit(kind: str, details: dict[str, str] | None = None) -> None:
-        try:
-            sink(Event(timestamp=datetime.now().astimezone(), kind=kind, details=details or {}))
-        except Exception:  # pragma: no cover - logging must never crash the app
-            pass
+        sink(Event(timestamp=datetime.now().astimezone(), kind=kind, details=details or {}))
 
     controller = (controller_factory or CaptureController)(
         sink, log_mouse_movement=config.log_mouse_movement
@@ -212,5 +228,8 @@ def main(
             pass
         if writer is not None:
             writer.close()
+
+    if write_failures and status == 0:
+        status = 1
 
     return status

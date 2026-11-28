@@ -211,8 +211,14 @@ class KeyState:
         return f"{prefix}+{name}" if prefix else name
 
     def release(self, key_name: str | None) -> None:
-        """Handle a key release, discarding any pending modifier set."""
-        if key_name in MODIFIER_KEY_NAMES:
+        """Handle a key release, discarding any pending modifier set.
+
+        Only a modifier that is actually in the pending set discards it.
+        Releasing a modifier that was already flushed by an earlier key
+        must not clear a set that has since been started by a different
+        modifier.
+        """
+        if key_name in MODIFIER_KEY_NAMES and key_name in self._pending:
             self._pending.clear()
             self._pending_since = None
 
