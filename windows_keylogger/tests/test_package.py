@@ -48,6 +48,20 @@ def test_pyproject_declares_the_licence_and_its_file():
     assert data["project"]["license-files"] == ["LICENSE"]
 
 
+def test_no_licence_classifier_survives_the_licence_expression():
+    """PEP 639: a licence expression and a licence classifier conflict.
+
+    setuptools >= 77 refuses to build a project that declares both, so the
+    build fails in CI while every unit test still passes.
+    """
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert isinstance(data["project"]["license"], str)
+    classifiers = data["project"].get("classifiers", [])
+    assert not [c for c in classifiers if c.startswith("License ::")], (
+        "the licence classifier is superseded by the licence expression"
+    )
+
+
 def test_build_requires_a_setuptools_that_understands_pep639():
     data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert data["build-system"]["requires"] == ["setuptools>=77"]
