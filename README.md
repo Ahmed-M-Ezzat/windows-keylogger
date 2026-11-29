@@ -75,6 +75,7 @@ keylogger-monitor
 
 | Flag | Meaning |
 | --- | --- |
+| `--version` | Print the version and exit. |
 | `--config PATH` | Load settings from a JSON file. |
 | `--log-file PATH` | Write the log here. Overrides the configuration file. |
 | `--format text\|jsonl` | Log format. Overrides the configuration file. |

@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+from windows_keylogger import __version__
 from windows_keylogger.capture import CaptureController
 from windows_keylogger.config import Config, ConfigError
 from windows_keylogger.events import Event, format_event
@@ -27,7 +28,7 @@ from windows_keylogger.writer import LogWriter
 __all__ = ["BANNER", "build_parser", "main"]
 
 BANNER = """\
-Keylogger - consent-based input recorder
+Windows Keylogger - consent-based input recorder
 ----------------------------------------
 Capture is ACTIVE. Every key stroke and mouse click on this machine is
 being recorded to the log file below.
@@ -43,13 +44,18 @@ Laws about recording input vary by jurisdiction.
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Build the argument parser for the ``keylogger-monitor`` command."""
+    """Build the argument parser for the ``windows-keylogger`` command."""
     parser = argparse.ArgumentParser(
-        prog="keylogger-monitor",
+        prog="windows-keylogger",
         description=(
             "Record keyboard strokes and mouse click coordinates to a local "
             "log file. Runs in the background behind a system-tray icon."
         ),
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"windows-keylogger {__version__}",
     )
     parser.add_argument(
         "--config",

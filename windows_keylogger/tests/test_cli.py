@@ -89,6 +89,30 @@ def test_parser_supports_documented_flags():
     assert args.verbose is True
 
 
+def test_version_flag_prints_the_version(capsys):
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--version"])
+    assert excinfo.value.code == 0
+    assert "windows-keylogger 1.0.0" in capsys.readouterr().out
+
+
+def test_version_flag_does_not_touch_the_tray():
+    """A peer runs --version first, on a machine with no desktop session."""
+
+    def explode(**kwargs):
+        raise AssertionError("the tray must not be created for --version")
+
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--version"], tray_factory=explode)
+    assert excinfo.value.code == 0
+
+
+def test_the_banner_names_the_project():
+    from windows_keylogger.cli import BANNER
+
+    assert BANNER.startswith("Windows Keylogger - consent-based input recorder")
+
+
 def test_parser_has_no_no_tray_flag():
     parser = build_parser()
     with pytest.raises(SystemExit):
