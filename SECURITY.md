@@ -2,10 +2,17 @@
 
 ## Reporting a vulnerability
 
-If you find a security problem in this project, please report it privately
-rather than opening a public issue. Include a description, the affected
-version or commit, and reproduction steps if you have them. Expect a reply
-within a few days.
+Please report security issues **privately**, through GitHub's private advisory
+form:
+
+https://github.com/Ahmed-M-Ezzat/windows-keylogger/security/advisories/new
+
+That opens a private thread visible only to you and the maintainer, so a
+report is not public until it is fixed and released. Please do not file a
+security problem as a public issue.
+
+Include a description, the affected version or commit, and reproduction steps
+if you have them. We aim to acknowledge a report within seven days.
 
 ## Scope
 

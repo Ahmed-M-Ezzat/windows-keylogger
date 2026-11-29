@@ -257,7 +257,7 @@ deliverable is therefore "repo is public **and** `v1.0.0` is released", not
 
 **Ruling (builder review, question 6):** the repository publishes its design
 documentation, but under a name that makes sense to a public reader: the
-internal `docs/superpowers/specs/` tree moves to `docs/design/`. `.gitignore`
+internal design-document tree moves to `docs/design/`. `.gitignore`
 gains `.serena/` (a tool-local cache), `.superpowers/` (the SDD ledger, whose
 own `.gitignore` already excludes it) and `.remember/`; `.pytest-out.txt` is
 already ignored. The working tree must be clean of untracked noise before the

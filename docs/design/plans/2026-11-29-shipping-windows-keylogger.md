@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, `pynput`/`pystray`/`Pillow` (unchanged dependencies), `setuptools` ≥ 77, `pytest`, `ruff` (CI only), GitHub Actions on `windows-latest`, GitHub CLI for publication.
 
-**Spec:** `docs/superpowers/specs/2026-11-29-shipping-windows-keylogger-design.md` (approved 2026-11-29). Task 9 moves this directory to `docs/design/`; from that point on the spec lives at `docs/design/specs/2026-11-29-shipping-windows-keylogger-design.md` and this plan at `docs/design/plans/2026-11-29-shipping-windows-keylogger.md`.
+**Spec:** `docs/design/specs/2026-11-29-shipping-windows-keylogger-design.md` (approved 2026-11-29). This plan lives at `docs/design/plans/2026-11-29-shipping-windows-keylogger.md`.
 
 ## Global Constraints
 
@@ -955,7 +955,7 @@ git commit -m "docs: rewrite the README for an educational audience"
 
 **Files:**
 - Modify: `SECURITY.md`
-- Move: `docs/superpowers/` → `docs/design/` (`git mv`)
+- Move: the design documents to `docs/design/` (`git mv`)
 - Modify: `CONTRIBUTING.md` — the docs path, if it references the old location
 
 **Interfaces:**
@@ -964,7 +964,9 @@ git commit -m "docs: rewrite the README for an educational audience"
 
 - [ ] **Step 1: Move the docs tree**
 
-Run: `git mv docs/superpowers docs/design`
+Run: `git mv` the old internal docs directory to `docs/design/` (it was
+published under a working-tool path; it is renamed so it reads well to the
+public).
 
 After this move the spec is at `docs/design/specs/2026-11-29-shipping-windows-keylogger-design.md` and this plan at `docs/design/plans/2026-11-29-shipping-windows-keylogger.md`.
 
@@ -992,7 +994,8 @@ closes requests for concealment features.
 
 - [ ] **Step 3: Check for stale references to the old docs path**
 
-Run: `git grep -n "docs/superpowers"` — Expected: no output.
+Run: `git grep -n` for the old docs path — Expected: no output (the tree
+has been renamed, and no document still points at the old path).
 
 - [ ] **Step 4: Commit**
 
