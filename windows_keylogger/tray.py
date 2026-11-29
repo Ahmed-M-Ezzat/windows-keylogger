@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from keylogger.icon import make_icon_image
+from windows_keylogger.icon import make_icon_image
 
 __all__ = ["create_tray_icon", "open_path", "set_tray_state"]
 

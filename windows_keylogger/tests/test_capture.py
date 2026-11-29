@@ -8,8 +8,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from keylogger.capture import CaptureController, describe_key
-from keylogger.events import MODIFIER_KEY_NAMES
+from windows_keylogger.capture import CaptureController, describe_key
+from windows_keylogger.events import MODIFIER_KEY_NAMES
 
 
 class FakeKey:
@@ -197,7 +197,7 @@ def test_modifier_release_drops_pending_prefix():
 @pytest.fixture
 def no_layout(monkeypatch):
     """Pretend the keyboard layout cannot be read."""
-    from keylogger import win32_layout
+    from windows_keylogger import win32_layout
 
     monkeypatch.setattr(win32_layout, "base_char", lambda vk: None)
     monkeypatch.setattr(win32_layout, "shifted_char", lambda vk: None)
@@ -236,7 +236,7 @@ def test_the_layout_character_is_used_in_preference_to_the_ascii_code(monkeypatc
     On a layout where the US-C position types another letter, the layout
     is the only source that is right.
     """
-    from keylogger import win32_layout
+    from windows_keylogger import win32_layout
 
     monkeypatch.setattr(
         win32_layout, "base_char", lambda vk: "v" if vk == 67 else None
@@ -251,7 +251,7 @@ def test_punctuation_under_a_modifier_uses_the_layout_character(monkeypatch):
     position on every layout, but the character it produces is not, so
     the character has to come from the keyboard layout.
     """
-    from keylogger import win32_layout
+    from windows_keylogger import win32_layout
 
     monkeypatch.setattr(
         win32_layout, "base_char", lambda vk: ";" if vk == 186 else None
@@ -261,7 +261,7 @@ def test_punctuation_under_a_modifier_uses_the_layout_character(monkeypatch):
 
 def test_punctuation_under_a_modifier_uses_the_shifted_character(monkeypatch):
     """With shift held, the shifted character is the one that was typed."""
-    from keylogger import win32_layout
+    from windows_keylogger import win32_layout
 
     monkeypatch.setattr(
         win32_layout, "shifted_char", lambda vk: ":" if vk == 186 else None
@@ -270,7 +270,7 @@ def test_punctuation_under_a_modifier_uses_the_shifted_character(monkeypatch):
 
 
 def test_ctrl_punctuation_prefix_keeps_the_character(monkeypatch):
-    from keylogger import win32_layout
+    from windows_keylogger import win32_layout
 
     monkeypatch.setattr(
         win32_layout, "base_char", lambda vk: "/" if vk == 191 else None
@@ -288,7 +288,7 @@ def test_key_code_without_any_character_uses_the_layout(monkeypatch):
     The key code carries only a virtual-key code, so the layout is the
     only source for the character that was typed.
     """
-    from keylogger import win32_layout
+    from windows_keylogger import win32_layout
 
     monkeypatch.setattr(
         win32_layout, "base_char", lambda vk: ";" if vk == 186 else None
@@ -297,7 +297,7 @@ def test_key_code_without_any_character_uses_the_layout(monkeypatch):
 
 
 def test_ctrl_punctuation_without_a_character_is_logged(monkeypatch):
-    from keylogger import win32_layout
+    from windows_keylogger import win32_layout
 
     monkeypatch.setattr(
         win32_layout, "base_char", lambda vk: ";" if vk == 186 else None

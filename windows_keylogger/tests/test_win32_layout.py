@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from keylogger import win32_layout
+from windows_keylogger import win32_layout
 
 pytestmark = pytest.mark.skipif(
     not sys.platform.startswith("win"),

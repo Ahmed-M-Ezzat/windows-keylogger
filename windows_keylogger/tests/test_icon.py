@@ -1,6 +1,6 @@
 """Tests for the runtime-rendered tray icon."""
 
-from keylogger.icon import ACTIVE_COLOR, PAUSED_COLOR, make_icon_image
+from windows_keylogger.icon import ACTIVE_COLOR, PAUSED_COLOR, make_icon_image
 
 
 def test_icon_image_has_requested_size():

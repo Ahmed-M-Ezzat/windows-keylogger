@@ -22,8 +22,8 @@ dev = ["pytest>=8.0,<9.0"]
 keylogger-monitor = "keylogger.cli:main"
 
 [tool.setuptools]
-packages = ["keylogger", "keylogger.tests"]
+packages = ["windows_keylogger", "windows_keylogger.tests"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["keylogger/tests"]
+testpaths = ["windows_keylogger/tests"]

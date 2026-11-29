@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from keylogger.events import (
+from windows_keylogger.events import (
     Event,
     KeyState,
     format_event,

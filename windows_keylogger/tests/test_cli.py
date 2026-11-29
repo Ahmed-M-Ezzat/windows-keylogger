@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from keylogger.cli import build_parser, main
-from keylogger.events import Event
+from windows_keylogger.cli import build_parser, main
+from windows_keylogger.events import Event
 
 
 class FakeTrayIcon:
@@ -193,7 +193,7 @@ def test_main_reports_a_failing_log_sink(tmp_path, fakes, capsys, monkeypatch):
     "active" is worse than one that stops: the operator believes they are
     being recorded when they are not.
     """
-    from keylogger import cli
+    from windows_keylogger import cli
 
     tray_factory, controller_factory, _, _ = fakes
 

@@ -2,7 +2,7 @@
 
 The tray icon is the tool's visible indicator and is always created.  There
 is deliberately no ``--no-tray`` and no ``--no-console``: a console-less run
-is started with ``pythonw -m keylogger`` or by double-clicking
+is started with ``pythonw -m windows_keylogger`` or by double-clicking
 ``run_background.pyw``, and in both cases the tray icon is what tells the
 person at the keyboard that recording is happening.
 """
@@ -17,12 +17,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from keylogger.capture import CaptureController
-from keylogger.config import Config, ConfigError
-from keylogger.events import Event, format_event
-from keylogger.hotkey import HotkeyController
-from keylogger.tray import create_tray_icon, open_path, set_tray_state
-from keylogger.writer import LogWriter
+from windows_keylogger.capture import CaptureController
+from windows_keylogger.config import Config, ConfigError
+from windows_keylogger.events import Event, format_event
+from windows_keylogger.hotkey import HotkeyController
+from windows_keylogger.tray import create_tray_icon, open_path, set_tray_state
+from windows_keylogger.writer import LogWriter
 
 __all__ = ["BANNER", "build_parser", "main"]
 

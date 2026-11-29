@@ -1,7 +1,7 @@
 """The log event model, its two renderings, and modifier-aware key naming.
 
 This module is deliberately free of third-party imports: it knows nothing
-about ``pynput``.  :mod:`keylogger.capture` translates pynput objects into the
+about ``pynput``.  :mod:`windows_keylogger.capture` translates pynput objects into the
 plain data this module works with, which keeps every rule about naming,
 modifier composition and formatting testable without an input device.
 """

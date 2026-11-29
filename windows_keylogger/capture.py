@@ -1,7 +1,7 @@
 """Adapters that turn pynput input events into log events.
 
 This module contains no policy of its own: naming and modifier composition
-live in :mod:`keylogger.events`.  ``pynput`` is imported lazily inside
+live in :mod:`windows_keylogger.events`.  ``pynput`` is imported lazily inside
 :meth:`CaptureController.start`, so that importing this module — and running
 its tests — works on a headless machine with no input device and without the
 third-party package installed.
@@ -13,7 +13,7 @@ import time
 from datetime import datetime
 from typing import Callable
 
-from keylogger.events import Event, KeyState
+from windows_keylogger.events import Event, KeyState
 
 __all__ = ["CaptureController", "describe_button", "describe_key"]
 
@@ -60,7 +60,7 @@ def _layout_char(vk: int | None, *, shifted: bool) -> str | None:
     if vk is None:
         return None
     try:
-        from keylogger import win32_layout
+        from windows_keylogger import win32_layout
     except Exception:  # pragma: no cover - the module is always present
         return None
     try:

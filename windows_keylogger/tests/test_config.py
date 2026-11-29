@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from keylogger.config import Config, ConfigError
+from windows_keylogger.config import Config, ConfigError
 
 
 def test_defaults_when_no_file_given():

@@ -13,7 +13,7 @@ import threading
 import time
 from pathlib import Path
 
-from keylogger.events import Event, format_event
+from windows_keylogger.events import Event, format_event
 
 __all__ = ["LogWriter"]
 

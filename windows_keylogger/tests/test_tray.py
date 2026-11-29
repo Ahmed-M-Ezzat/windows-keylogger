@@ -4,7 +4,7 @@
 third-party package installed.
 """
 
-from keylogger.tray import open_path
+from windows_keylogger.tray import open_path
 
 
 def test_open_path_does_not_raise_for_missing_file(tmp_path, monkeypatch):

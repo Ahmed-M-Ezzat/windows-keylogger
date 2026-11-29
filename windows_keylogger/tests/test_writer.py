@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from keylogger.events import Event
-from keylogger.writer import LogWriter
+from windows_keylogger.events import Event
+from windows_keylogger.writer import LogWriter
 
 
 def make_event(kind="KEY", details=None, second=12):

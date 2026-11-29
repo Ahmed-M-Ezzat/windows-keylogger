@@ -6,8 +6,8 @@ things they promise are asserted here rather than only checked by hand.
 
 from pathlib import Path
 
-from keylogger.cli import build_parser
-from keylogger.config import Config
+from windows_keylogger.cli import build_parser
+from windows_keylogger.config import Config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
