@@ -93,6 +93,35 @@ def test_resolved_log_file_defaults_to_platform_location():
     assert resolved.name == "keylog.log"
 
 
+def test_an_integer_error_names_the_offending_value(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({"max_bytes": "nope"}))
+    with pytest.raises(ConfigError) as excinfo:
+        Config.load(path)
+    message = str(excinfo.value)
+    assert "max_bytes" in message
+    assert "nope" in message
+
+
+def test_a_too_small_integer_error_names_the_offending_value(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({"max_bytes": 0}))
+    with pytest.raises(ConfigError) as excinfo:
+        Config.load(path)
+    message = str(excinfo.value)
+    assert "max_bytes" in message
+    assert "0" in message
+
+
+def test_a_boolean_error_names_the_offending_value(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({"log_mouse_movement": "yes"}))
+    with pytest.raises(ConfigError) as excinfo:
+        Config.load(path)
+    assert "log_mouse_movement" in str(excinfo.value)
+    assert "yes" in str(excinfo.value)
+
+
 def test_default_log_dir_is_named_for_the_project(monkeypatch, tmp_path):
     from windows_keylogger.config import default_log_dir
 

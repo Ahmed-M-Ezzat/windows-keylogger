@@ -112,7 +112,7 @@ class Config:
         if value is None:
             return False
         if not isinstance(value, bool):
-            raise ConfigError(f"{name} must be true or false")
+            raise ConfigError(f"{name} must be true or false, got {value!r}")
         return value
 
     @staticmethod
@@ -120,9 +120,9 @@ class Config:
         if value is None:
             return Config.__dataclass_fields__[name].default  # type: ignore[attr-defined]
         if isinstance(value, bool) or not isinstance(value, int):
-            raise ConfigError(f"{name} must be an integer")
+            raise ConfigError(f"{name} must be an integer, got {value!r}")
         if value < minimum:
-            raise ConfigError(f"{name} must be >= {minimum}, got {value}")
+            raise ConfigError(f"{name} must be >= {minimum}, got {value!r}")
         return value
 
     @staticmethod
@@ -130,7 +130,7 @@ class Config:
         if value is None:
             return Config.__dataclass_fields__[name].default  # type: ignore[attr-defined]
         if not isinstance(value, str):
-            raise ConfigError(f"{name} must be a string")
+            raise ConfigError(f"{name} must be a string, got {value!r}")
         return value
 
     @staticmethod
@@ -138,9 +138,9 @@ class Config:
         if value is None:
             return float(Config.__dataclass_fields__[name].default)  # type: ignore[attr-defined]
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ConfigError(f"{name} must be a number")
+            raise ConfigError(f"{name} must be a number, got {value!r}")
         if value < minimum:
-            raise ConfigError(f"{name} must be >= {minimum}, got {value}")
+            raise ConfigError(f"{name} must be >= {minimum}, got {value!r}")
         return float(value)
 
 
