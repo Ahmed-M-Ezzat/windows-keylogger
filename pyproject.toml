@@ -44,7 +44,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0,<9.0"]
 lint = ["ruff==0.14.4"]
-build = ["build>=1.2,<2.0", "twine>=5.1,<6.0"]
+build = ["build>=1.2,<2.0", "twine>=5.1,<8.0"]
 
 [project.scripts]
 windows-keylogger = "windows_keylogger.cli:main"
