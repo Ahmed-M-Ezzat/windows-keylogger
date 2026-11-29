@@ -25,7 +25,6 @@ classifiers = [
     "Environment :: Win32 (MS Windows)",
     "Intended Audience :: Developers",
     "Intended Audience :: Education",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: Microsoft :: Windows :: Windows 10",
     "Operating System :: Microsoft :: Windows :: Windows 11",
     "Programming Language :: Python :: 3.11",
@@ -44,7 +43,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0,<9.0"]
 lint = ["ruff==0.14.4"]
-build = ["build>=1.2,<2.0", "twine>=5.1,<6.0"]
+build = ["build>=1.2,<2.0", "twine>=6.0,<8.0"]
 
 [project.scripts]
 windows-keylogger = "windows_keylogger.cli:main"
