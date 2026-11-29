@@ -67,6 +67,10 @@ testpaths = ["windows_keylogger/tests"]
 [tool.ruff]
 line-length = 88
 target-version = "py311"
+# The design documents quote code from earlier revisions of this project.
+# Ruff 0.17 started formatting Python blocks embedded in Markdown, so leaving
+# them in the target made a routine lint upgrade fail the format check.
+extend-exclude = ["docs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
