@@ -5,6 +5,6 @@ imported lazily by the modules that need them, so that ``import windows_keylogge
 stays cheap and works on a headless machine.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = ["__version__"]
