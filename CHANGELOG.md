@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-11-30
+
+### Fixed
+
+- Kept the design documents out of the ruff target. Ruff 0.17 started
+  formatting the Python blocks embedded in Markdown, so a routine lint
+  upgrade reformatted the quoted code in `docs/design/` and failed
+  `ruff format --check` in CI.
+- Bumped the development and CI dependencies: `ruff` 0.14.4 → 0.17.6,
+  `pytest` to `<10.0`, and the GitHub Actions to `checkout@v7`,
+  `setup-python@v7` and `upload-artifact@v7`.
+
 ## [1.0.1] - 2026-11-29
 
 ### Fixed

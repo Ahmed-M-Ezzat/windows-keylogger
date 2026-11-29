@@ -11,13 +11,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_version_is_exposed():
-    assert windows_keylogger.__version__ == "1.0.1"
+    assert windows_keylogger.__version__ == "1.0.2"
 
 
 def test_the_package_imports_under_its_new_name():
     import windows_keylogger
 
-    assert windows_keylogger.__version__ == "1.0.1"
+    assert windows_keylogger.__version__ == "1.0.2"
 
 
 def test_pyproject_declares_the_distribution_name():

@@ -97,7 +97,7 @@ def test_version_flag_prints_the_version(capsys):
     with pytest.raises(SystemExit) as excinfo:
         main(["--version"])
     assert excinfo.value.code == 0
-    assert "windows-keylogger 1.0.1" in capsys.readouterr().out
+    assert "windows-keylogger 1.0.2" in capsys.readouterr().out
 
 
 def test_version_flag_does_not_touch_the_tray():
