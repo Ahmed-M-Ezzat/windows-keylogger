@@ -18,17 +18,97 @@ from keylogger.events import Event, KeyState
 __all__ = ["CaptureController", "describe_button", "describe_key"]
 
 
-def describe_key(key: object) -> tuple[str | None, str | None]:
+#: Virtual-key codes that map to a printable ASCII character regardless of
+#: the keyboard layout: the letters (0x41-0x5A), the digits (0x30-0x39) and
+#: the numeric keypad (0x60-0x69).
+_VK_LETTERS = range(0x41, 0x5B)
+_VK_DIGITS = range(0x30, 0x3A)
+_VK_KEYPAD_DIGITS = range(0x60, 0x6A)
+
+#: Virtual-key codes for the keys that have a canonical display name.
+_VK_KEY_NAMES: dict[int, str] = {
+    8: "backspace",
+    9: "tab",
+    13: "enter",
+    27: "esc",
+    32: "space",
+    33: "page_up",
+    34: "page_down",
+    35: "end",
+    36: "home",
+    37: "left",
+    38: "up",
+    39: "right",
+    40: "down",
+    45: "insert",
+    46: "delete",
+}
+
+
+def _is_control_char(char: str | None) -> bool:
+    """True for the control codes a platform reports instead of a character."""
+    return bool(char) and len(char) == 1 and not char.isprintable()
+
+
+def _char_from_vk(vk: int | None) -> str | None:
+    """Return the ASCII character a virtual-key code stands for, if any."""
+    if vk is None:
+        return None
+    if vk in _VK_LETTERS:
+        return chr(vk + 32)
+    if vk in _VK_DIGITS or vk in _VK_KEYPAD_DIGITS:
+        return chr(vk - 0x60 + 48) if vk in _VK_KEYPAD_DIGITS else chr(vk)
+    return None
+
+
+def _recover_control_code(
+    key: object, char: str, *, shift_pending: bool
+) -> tuple[str | None, str | None]:
+    """Resolve a control code back to the key or character it stands for.
+
+    Windows reports ctrl+letter combinations as the control code for the
+    letter ("\\x03" for ctrl+c) instead of the letter itself, so the
+    virtual-key code is used to recover what was actually typed.  A code
+    that cannot be resolved returns no name and no character, which the
+    event model renders as ``<UNNAMED>`` rather than dropping the input.
+    """
+    vk = getattr(key, "vk", None)
+    name = _VK_KEY_NAMES.get(vk)
+    if name is not None:
+        return name, None
+
+    letter = _char_from_vk(vk)
+    if letter is None:
+        # Control codes 1-26 are the ctrl+letter encoding of A-Z, which
+        # survives even on a backend that reports no virtual-key code.
+        code = ord(char)
+        letter = chr(code + 64).lower() if 1 <= code <= 26 else None
+    if letter is None:
+        return None, None
+    if shift_pending and letter.isalpha():
+        letter = letter.upper()
+    return None, letter
+
+
+def describe_key(key: object, *, shift_pending: bool = False) -> tuple[str | None, str | None]:
     """Return ``(key_name, char)`` for a pynput key or key code.
 
     Duck-typing on attribute presence rather than ``isinstance`` keeps this
     independent of the pynput version and lets the tests drive it with
     lightweight fakes.
+
+    A control character is resolved back to the character it stands for,
+    because a platform that reports ctrl+letter combinations as control
+    codes would otherwise lose the letter.  ``shift_pending`` reports
+    whether a shift modifier is being held, which decides the case of a
+    recovered letter.
     """
     char = getattr(key, "char", None)
-    if char is not None:
+    if char is None:
+        return getattr(key, "name", None), None
+    if not _is_control_char(char):
         return None, char
-    return getattr(key, "name", None), None
+    return _recover_control_code(key, char, shift_pending=shift_pending)
 
 
 def describe_button(button: object) -> str:
@@ -85,7 +165,9 @@ class CaptureController:
 
     def on_press(self, key: object) -> None:
         """Handle a key press."""
-        key_name, char = describe_key(key)
+        key_name, char = describe_key(
+            key, shift_pending=self.key_state.shift_pending()
+        )
         token = self.key_state.press(key_name, char, time.monotonic())
         if token is not None:
             self._emit("KEY", {"key": token})

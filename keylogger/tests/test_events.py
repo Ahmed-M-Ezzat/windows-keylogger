@@ -86,6 +86,29 @@ def test_key_display_name_never_returns_empty_string():
     assert key_display_name(None, None) == "<UNNAMED>"
 
 
+def test_key_display_name_rejects_control_characters():
+    """A control code is invisible, so it must never become a display name.
+
+    Windows reports ctrl+letter combinations as the control code for the
+    letter (``"\\x03"`` for ctrl+c).  Writing that byte into the log would
+    look like an empty key name, so it is not a printable character.
+    """
+    assert key_display_name(None, "\x03") == "<UNNAMED>"
+    assert key_display_name(None, "\x1b") == "<UNNAMED>"
+    assert key_display_name(None, "\t") == "<UNNAMED>"
+
+
+def test_shift_pending_reports_a_held_shift_modifier():
+    state = KeyState()
+    assert state.shift_pending() is False
+    state.press("shift_l", None, now=0.0)
+    assert state.shift_pending() is True
+    state.press("ctrl_l", None, now=0.1)
+    assert state.shift_pending() is True
+    state.press("s", "S", now=0.2)
+    assert state.shift_pending() is False
+
+
 def test_modifier_alone_produces_no_token():
     state = KeyState()
     assert state.press("ctrl", None, now=0.0) is None

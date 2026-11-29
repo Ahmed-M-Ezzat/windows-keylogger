@@ -151,7 +151,13 @@ def format_event(event: Event, fmt: str) -> str:
 
 
 def _is_printable_char(char: str | None) -> bool:
-    return bool(char) and not char.isspace()
+    """True when ``char`` is a single printable, non-whitespace character.
+
+    Control characters are not printable: the control codes a platform
+    reports for ctrl+letter combinations are invisible, and writing one
+    into the log would look like an empty key name.
+    """
+    return bool(char) and len(char) == 1 and not char.isspace() and char.isprintable()
 
 
 def key_display_name(key_name: str | None, char: str | None) -> str:
@@ -193,6 +199,10 @@ class KeyState:
     def pending(self) -> frozenset[str]:
         """Return the modifiers currently held and awaiting a key."""
         return frozenset(self._pending)
+
+    def shift_pending(self) -> bool:
+        """True when a shift-family modifier is waiting to prefix a key."""
+        return any(_MODIFIER_FAMILY.get(name) == "SHIFT" for name in self._pending)
 
     def press(self, key_name: str | None, char: str | None, now: float) -> str | None:
         """Handle a key press, returning the token to log (or ``None``)."""

@@ -135,6 +135,18 @@ def test_describe_key_matches_real_pynput_objects():
     assert describe_key(pynput.KeyCode.from_char("a")) == (None, "a")
 
 
+def test_control_code_recovery_matches_real_pynput_objects():
+    """A real pynput key code for ctrl+c must resolve to the letter.
+
+    This is the shape the Windows backend actually delivers: a key code
+    with a control character and a virtual-key code.
+    """
+    pynput = pytest.importorskip("pynput.keyboard")
+
+    ctrl_c = pynput.KeyCode(vk=67, char="\x03")
+    assert describe_key(ctrl_c) == (None, "c")
+
+
 def test_every_real_pynput_modifier_is_recognised_as_a_modifier():
     """All twelve modifier keys must land in the modifier set.
 
@@ -168,11 +180,61 @@ def test_modifier_release_drops_pending_prefix():
     assert events[0].details["key"] == "c"
 
 
-def test_modifier_release_drops_pending_prefix():
-    """If a modifier is released before the next key, the prefix is dropped."""
+# -- control codes ----------------------------------------------------------
+#
+# Windows reports a ctrl+letter combination as the *control code* for that
+# letter ("\x03" for ctrl+c) rather than the letter itself.  Without the
+# virtual-key code the letter is lost and the log shows "<CTRL>+" with
+# nothing after the prefix.
+
+
+def test_ctrl_letter_reports_the_letter_not_the_control_code():
+    assert describe_key(FakeKeyCode("\x03", vk=67)) == (None, "c")
+
+
+def test_ctrl_letter_is_upper_case_when_shift_is_held():
+    assert describe_key(FakeKeyCode("\x03", vk=67), shift_pending=True) == (None, "C")
+
+
+def test_ctrl_digit_reports_the_digit():
+    assert describe_key(FakeKeyCode("\x00", vk=50)) == (None, "2")
+
+
+def test_control_code_without_a_virtual_key_falls_back_to_the_ctrl_encoding():
+    """Control codes 1-26 are the ctrl+letter encoding of A-Z."""
+    assert describe_key(FakeKeyCode("\x03", vk=0)) == (None, "c")
+
+
+def test_control_code_for_a_special_key_resolves_to_its_name():
+    assert describe_key(FakeKeyCode("\x08", vk=8)) == ("backspace", None)
+    assert describe_key(FakeKeyCode("\x09", vk=9)) == ("tab", None)
+
+
+def test_unrecoverable_control_code_is_reported_as_unnamed():
+    """An unknown key code is named, never dropped and never written raw."""
+    assert describe_key(FakeKeyCode("\x1b", vk=186)) == (None, None)
+
+
+def test_ctrl_prefix_keeps_the_letter():
     controller, events = make_controller()
-    controller.on_press(FakeKey("ctrl"))
-    controller.on_release(FakeKey("ctrl"))  # <-- this is the new handler
-    controller.on_press(FakeKeyCode("c"))
+    controller.on_press(FakeKey("ctrl_l"))
+    controller.on_press(FakeKeyCode("\x03", vk=67))
     assert len(events) == 1
-    assert events[0].details["key"] == "c"
+    assert events[0].details["key"] == "<CTRL>+c"
+
+
+def test_ctrl_shift_prefix_keeps_the_letter():
+    controller, events = make_controller()
+    controller.on_press(FakeKey("ctrl_l"))
+    controller.on_press(FakeKey("shift"))
+    controller.on_press(FakeKeyCode("\x03", vk=67))
+    assert len(events) == 1
+    assert events[0].details["key"] == "<CTRL>+C"
+
+
+def test_ctrl_special_key_keeps_the_key_name():
+    controller, events = make_controller()
+    controller.on_press(FakeKey("ctrl_l"))
+    controller.on_press(FakeKeyCode("\x08", vk=8))
+    assert len(events) == 1
+    assert events[0].details["key"] == "<CTRL>+<BACKSPACE>"
