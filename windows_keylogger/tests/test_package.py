@@ -20,9 +20,42 @@ def test_the_package_imports_under_its_new_name():
     assert windows_keylogger.__version__ == "1.0.0"
 
 
+def test_pyproject_declares_the_distribution_name():
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["project"]["name"] == "windows-keylogger"
+
+
 def test_pyproject_declares_console_script():
     data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert data["project"]["scripts"]["keylogger-monitor"] == "keylogger.cli:main"
+    assert data["project"]["scripts"]["windows-keylogger"] == "windows_keylogger.cli:main"
+
+
+def test_the_version_is_declared_only_once():
+    """The version lives in the package; pyproject reads it from there."""
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "version" not in data["project"]
+    assert data["project"]["dynamic"] == ["version"]
+    assert data["tool"]["setuptools"]["dynamic"]["version"] == {
+        "attr": "windows_keylogger.__version__"
+    }
+
+
+def test_pyproject_declares_the_licence_and_its_file():
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["project"]["license"] == "MIT"
+    assert data["project"]["license-files"] == ["LICENSE"]
+
+
+def test_build_requires_a_setuptools_that_understands_pep639():
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["build-system"]["requires"] == ["setuptools>=77"]
+
+
+def test_pyproject_points_at_the_repository():
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    urls = data["project"]["urls"]
+    assert urls["Repository"] == "https://github.com/Ahmed-M-Ezzat/windows-keylogger"
+    assert urls["Issues"] == "https://github.com/Ahmed-M-Ezzat/windows-keylogger/issues"
 
 
 def test_pyproject_declares_runtime_dependencies():
