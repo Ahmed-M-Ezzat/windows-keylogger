@@ -10,8 +10,8 @@ third-party package installed.
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from datetime import datetime
-from typing import Callable
 
 from windows_keylogger.events import Event, KeyState
 
@@ -114,7 +114,9 @@ def _recover_control_code(
     return None, letter
 
 
-def describe_key(key: object, *, shift_pending: bool = False) -> tuple[str | None, str | None]:
+def describe_key(
+    key: object, *, shift_pending: bool = False
+) -> tuple[str | None, str | None]:
     """Return ``(key_name, char)`` for a pynput key or key code.
 
     Duck-typing on attribute presence rather than ``isinstance`` keeps this
@@ -199,9 +201,7 @@ class CaptureController:
 
     def on_press(self, key: object) -> None:
         """Handle a key press."""
-        key_name, char = describe_key(
-            key, shift_pending=self.key_state.shift_pending()
-        )
+        key_name, char = describe_key(key, shift_pending=self.key_state.shift_pending())
         token = self.key_state.press(key_name, char, time.monotonic())
         if token is not None:
             self._emit("KEY", {"key": token})

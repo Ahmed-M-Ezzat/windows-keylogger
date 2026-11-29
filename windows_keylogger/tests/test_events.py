@@ -1,6 +1,6 @@
 """Tests for the event model, log formatting, and modifier-aware key naming."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -16,7 +16,7 @@ from windows_keylogger.events import (
 
 
 def ts(second=12, millisecond=123000):
-    return datetime(2026, 11, 28, 21, 40, second, millisecond, tzinfo=timezone.utc)
+    return datetime(2026, 11, 28, 21, 40, second, millisecond, tzinfo=UTC)
 
 
 def test_format_timestamp_includes_local_offset_and_milliseconds():

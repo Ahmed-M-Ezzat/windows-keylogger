@@ -9,9 +9,9 @@ modifier composition and formatting testable without an input device.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Mapping
 
 __all__ = [
     "Event",
@@ -91,8 +91,10 @@ def _build_special_key_names() -> dict[str, str]:
     for number in range(1, 25):
         names[f"f{number}"] = f"<F{number}>"
     for key_name, family in _MODIFIER_FAMILY.items():
-        names[key_name] = f"<{family}>" if not key_name.endswith(("_l", "_r")) else (
-            f"<{key_name.upper()}>"
+        names[key_name] = (
+            f"<{family}>"
+            if not key_name.endswith(("_l", "_r"))
+            else (f"<{key_name.upper()}>")
         )
     return names
 
@@ -236,7 +238,10 @@ class KeyState:
         """Drop the pending set if it has been held longer than the timeout."""
         if not self._pending:
             return
-        if self._pending_since is not None and now - self._pending_since > self.timeout_seconds:
+        if (
+            self._pending_since is not None
+            and now - self._pending_since > self.timeout_seconds
+        ):
             self._pending.clear()
             self._pending_since = None
 
@@ -250,4 +255,6 @@ class KeyState:
         families = {_MODIFIER_FAMILY[name] for name in self._pending}
         if _is_printable_char(char):
             families.discard("SHIFT")
-        return "+".join(f"<{family}>" for family in _MODIFIER_ORDER if family in families)
+        return "+".join(
+            f"<{family}>" for family in _MODIFIER_ORDER if family in families
+        )

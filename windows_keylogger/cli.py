@@ -12,10 +12,10 @@ from __future__ import annotations
 import argparse
 import sys
 import threading
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
-from typing import Callable
 
 from windows_keylogger import __version__
 from windows_keylogger.capture import CaptureController
@@ -117,6 +117,7 @@ def main(
     writer: LogWriter | None = None
 
     if args.dry_run:
+
         def raw_sink(event: Event) -> None:
             print(format_event(event, config.log_format))
     else:
@@ -153,7 +154,13 @@ def main(
     tray_icon: object | None = None
 
     def emit(kind: str, details: dict[str, str] | None = None) -> None:
-        sink(Event(timestamp=datetime.now().astimezone(), kind=kind, details=details or {}))
+        sink(
+            Event(
+                timestamp=datetime.now().astimezone(),
+                kind=kind,
+                details=details or {},
+            )
+        )
 
     controller = (controller_factory or CaptureController)(
         sink, log_mouse_movement=config.log_mouse_movement

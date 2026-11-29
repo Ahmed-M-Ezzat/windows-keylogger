@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest an improvement to windows-keylogger.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security problems here.** Report them privately through
+        GitHub's advisory form:
+        https://github.com/Ahmed-M-Ezzat/windows-keylogger/security/advisories/new
+
+        Requests for concealment features (process hiding, name spoofing,
+        antivirus evasion, suppressing the tray icon) are out of scope by
+        design and will be closed.
+
+  - type: textarea
+    id: what-it-would-improve
+    attributes:
+      label: What would this improve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+    validations:
+      required: false

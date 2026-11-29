@@ -5,14 +5,13 @@ Thanks for helping improve this project.
 ## Setup
 
 ```bash
-python -m pip install -e .
-python -m pip install -r requirements.txt
+python -m pip install -e ".[dev,lint]"
 ```
 
 ## Running the tests
 
 ```bash
-python -m pytest keylogger/tests -v
+python -m pytest windows_keylogger/tests -v
 ```
 
 The suite runs headless — it needs no display, no input device, and no
@@ -25,7 +24,7 @@ These are not preferences. They are the properties that make this project
 publishable as an educational tool, and a change that breaks one will not be
 merged.
 
-1. **The no-network test must keep passing.** `keylogger/tests/test_no_network.py`
+1. **The no-network test must keep passing.** `windows_keylogger/tests/test_no_network.py`
    scans every first-party module for `socket`, `ssl`, `urllib`, `http`,
    `requests`, `ftplib`, `smtplib`, `asyncio` and `subprocess`. If your change
    needs one of those, the change is out of scope.

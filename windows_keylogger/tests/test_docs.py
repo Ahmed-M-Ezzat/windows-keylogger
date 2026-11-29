@@ -26,7 +26,9 @@ def test_example_config_matches_the_documented_defaults():
 def test_example_config_parses_as_json():
     import json
 
-    data = json.loads((PROJECT_ROOT / "config.example.json").read_text(encoding="utf-8"))
+    data = json.loads(
+        (PROJECT_ROOT / "config.example.json").read_text(encoding="utf-8")
+    )
     assert set(data) == {
         "log_file",
         "log_format",

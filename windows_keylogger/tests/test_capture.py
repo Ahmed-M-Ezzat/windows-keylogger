@@ -4,7 +4,7 @@ The adapters are exercised with fake pynput-shaped objects, so the suite
 runs with no input device attached and without ``pynput`` installed.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -34,7 +34,7 @@ class FakeButton:
         self.name = name
 
 
-FIXED_TIME = datetime(2026, 11, 28, 21, 40, 12, 123000, tzinfo=timezone.utc)
+FIXED_TIME = datetime(2026, 11, 28, 21, 40, 12, 123000, tzinfo=UTC)
 
 
 def make_controller(**kwargs):
@@ -157,10 +157,18 @@ def test_every_real_pynput_modifier_is_recognised_as_a_modifier():
     pynput = pytest.importorskip("pynput.keyboard")
 
     for name in (
-        "ctrl", "ctrl_l", "ctrl_r",
-        "shift", "shift_l", "shift_r",
-        "alt", "alt_l", "alt_r",
-        "cmd", "cmd_l", "cmd_r",
+        "ctrl",
+        "ctrl_l",
+        "ctrl_r",
+        "shift",
+        "shift_l",
+        "shift_r",
+        "alt",
+        "alt_l",
+        "alt_r",
+        "cmd",
+        "cmd_l",
+        "cmd_r",
     ):
         member = getattr(pynput.Key, name, None)
         if member is None:
@@ -238,9 +246,7 @@ def test_the_layout_character_is_used_in_preference_to_the_ascii_code(monkeypatc
     """
     from windows_keylogger import win32_layout
 
-    monkeypatch.setattr(
-        win32_layout, "base_char", lambda vk: "v" if vk == 67 else None
-    )
+    monkeypatch.setattr(win32_layout, "base_char", lambda vk: "v" if vk == 67 else None)
     assert describe_key(FakeKeyCode("\x03", vk=67)) == (None, "v")
 
 

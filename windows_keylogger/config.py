@@ -36,7 +36,7 @@ class Config:
     flush_interval: float = 0.0
 
     @classmethod
-    def load(cls, path: Path | None) -> "Config":
+    def load(cls, path: Path | None) -> Config:
         """Load configuration from ``path``, falling back to the defaults.
 
         A missing file is not an error — it means the operator never
@@ -68,7 +68,9 @@ class Config:
             "log_mouse_movement": cls._validate_bool(
                 data.get("log_mouse_movement"), "log_mouse_movement"
             ),
-            "max_bytes": cls._validate_int(data.get("max_bytes"), "max_bytes", minimum=1),
+            "max_bytes": cls._validate_int(
+                data.get("max_bytes"), "max_bytes", minimum=1
+            ),
             "max_backups": cls._validate_int(
                 data.get("max_backups"), "max_backups", minimum=0
             ),
@@ -103,7 +105,8 @@ class Config:
             raise ConfigError("log_format must be a string")
         if value not in VALID_LOG_FORMATS:
             raise ConfigError(
-                f"log_format must be one of {', '.join(VALID_LOG_FORMATS)}, got {value!r}"
+                f"log_format must be one of {', '.join(VALID_LOG_FORMATS)}"
+                f", got {value!r}"
             )
         return value
 

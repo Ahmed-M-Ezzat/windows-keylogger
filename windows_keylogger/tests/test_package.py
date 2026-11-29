@@ -27,7 +27,9 @@ def test_pyproject_declares_the_distribution_name():
 
 def test_pyproject_declares_console_script():
     data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert data["project"]["scripts"]["windows-keylogger"] == "windows_keylogger.cli:main"
+    assert (
+        data["project"]["scripts"]["windows-keylogger"] == "windows_keylogger.cli:main"
+    )
 
 
 def test_the_version_is_declared_only_once():

@@ -1,6 +1,6 @@
 """Tests for the thread-safe log writer and its size-triggered rotation."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -10,7 +10,7 @@ from windows_keylogger.writer import LogWriter
 
 def make_event(kind="KEY", details=None, second=12):
     return Event(
-        timestamp=datetime(2026, 11, 28, 21, 40, second, 123000, tzinfo=timezone.utc),
+        timestamp=datetime(2026, 11, 28, 21, 40, second, 123000, tzinfo=UTC),
         kind=kind,
         details=details if details is not None else {"key": "h"},
     )
@@ -120,7 +120,9 @@ def test_rotation_keeps_newest_backup_as_dot_one(tmp_path):
     path = tmp_path / "keylog.log"
     with LogWriter(path, max_bytes=120, max_backups=5) as writer:
         for i in range(6):
-            writer.write(make_event(details={"key": "q" * 15, "n": str(i)}, second=i % 60))
+            writer.write(
+                make_event(details={"key": "q" * 15, "n": str(i)}, second=i % 60)
+            )
     newest = (tmp_path / "keylog.log.1").read_text(encoding="utf-8")
     older = (tmp_path / "keylog.log.2").read_text(encoding="utf-8")
     assert newest != older

@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from windows_keylogger.icon import make_icon_image
 
@@ -41,7 +41,7 @@ def create_tray_icon(
     on_quit: Callable[[], None],
     on_open_log: Callable[[], None],
     on_open_folder: Callable[[], None],
-) -> "object":
+) -> object:
     """Build the tray icon with its menu."""
     import pystray
 

@@ -1,6 +1,6 @@
 """Tests for the command-line interface and the application wiring."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -40,7 +40,7 @@ class FakeController:
         self.start_count += 1
         self.sink(
             Event(
-                timestamp=datetime(2026, 11, 28, 21, 40, 12, tzinfo=timezone.utc),
+                timestamp=datetime(2026, 11, 28, 21, 40, 12, tzinfo=UTC),
                 kind="KEY",
                 details={"key": "h"},
             )
@@ -73,10 +73,14 @@ def test_parser_supports_documented_flags():
     parser = build_parser()
     args = parser.parse_args(
         [
-            "--config", "c.json",
-            "--log-file", "o.log",
-            "--format", "jsonl",
-            "--duration", "5",
+            "--config",
+            "c.json",
+            "--log-file",
+            "o.log",
+            "--format",
+            "jsonl",
+            "--duration",
+            "5",
             "--dry-run",
             "--verbose",
         ]
@@ -234,4 +238,3 @@ def test_main_reports_a_failing_log_sink(tmp_path, fakes, capsys, monkeypatch):
     captured = capsys.readouterr()
     assert "disk is full" in captured.err
     assert status != 0
-

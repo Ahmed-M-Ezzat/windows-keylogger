@@ -55,7 +55,7 @@ class LogWriter:
 
     # -- lifecycle ----------------------------------------------------------
 
-    def __enter__(self) -> "LogWriter":
+    def __enter__(self) -> LogWriter:
         return self
 
     def __exit__(self, *exc: object) -> None:

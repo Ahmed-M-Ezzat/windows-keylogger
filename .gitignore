@@ -11,3 +11,8 @@ logs/
 *.log
 *.log.1
 *.log.[2-9]
+
+.serena/
+.superpowers/
+.remember/
+.ruff_cache/
