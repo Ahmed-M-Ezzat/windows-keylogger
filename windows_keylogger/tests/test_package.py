@@ -101,6 +101,18 @@ def test_pyproject_declares_runtime_dependencies():
     ]
 
 
+def test_the_linter_ignores_the_design_documents():
+    """The prose documents must not be part of the lint target.
+
+    Ruff 0.17 started formatting the Python blocks embedded in Markdown. The
+    design documents quote code from earlier revisions of this project, so a
+    routine lint upgrade would reformat them and fail ``ruff format --check``
+    in CI — a failure in the documentation, not in the software.
+    """
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "docs" in data["tool"]["ruff"]["extend-exclude"]
+
+
 def test_importing_package_does_not_import_pynput():
     code = "import sys, windows_keylogger; print('pynput' in sys.modules)"
     result = subprocess.run(
