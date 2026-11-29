@@ -154,3 +154,23 @@ def test_close_is_idempotent(tmp_path):
     writer = LogWriter(tmp_path / "keylog.log")
     writer.close()
     writer.close()
+
+
+def test_a_dropped_writer_closes_its_handle(tmp_path):
+    path = tmp_path / "keylog.log"
+    writer = LogWriter(path)
+    writer.write(make_event("KEY", {"key": "h"}))
+    handle = writer._handle
+    assert handle is not None
+
+    writer.__del__()
+
+    assert handle.closed
+    assert writer._handle is None
+
+
+def test_deleting_a_writer_never_raises(tmp_path):
+    """Interpreter shutdown tears down module globals; __del__ must cope."""
+    writer = LogWriter(tmp_path / "keylog.log")
+    writer.__dict__["_handle"] = None
+    writer.__del__()  # must not raise

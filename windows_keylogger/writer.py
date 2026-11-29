@@ -66,6 +66,17 @@ class LogWriter:
         with self._lock:
             self._close_handle()
 
+    def __del__(self) -> None:
+        """Close the handle if the writer was dropped without close().
+
+        During interpreter shutdown module globals may already be gone, so
+        every failure here is swallowed: a destructor must never raise.
+        """
+        try:
+            self.close()
+        except Exception:
+            pass
+
     # -- writing ------------------------------------------------------------
 
     def write(self, event: Event) -> None:
