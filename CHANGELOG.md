@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-11-29
+
+### Fixed
+
+- Removed the `License :: OSI Approved :: MIT License` classifier, which
+  setuptools rejects alongside the PEP 639 `license = "MIT"` expression. The
+  package now builds.
+- Allowed a `twine` release that can read the Metadata-Version 2.4 the build
+  produces, so `twine check` no longer rejects a valid distribution.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added
