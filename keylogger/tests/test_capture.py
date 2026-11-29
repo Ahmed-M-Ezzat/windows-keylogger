@@ -186,21 +186,36 @@ def test_modifier_release_drops_pending_prefix():
 # letter ("\x03" for ctrl+c) rather than the letter itself.  Without the
 # virtual-key code the letter is lost and the log shows "<CTRL>+" with
 # nothing after the prefix.
+#
+# The keyboard layout decides what a key produces, so the tests below
+# either stub the layout out -- to exercise the ASCII fallback -- or pin
+# it -- to exercise the layout path.  Which character a virtual-key code
+# really produces depends on the machine's layout, so no test may assume
+# one.
 
 
-def test_ctrl_letter_reports_the_letter_not_the_control_code():
+@pytest.fixture
+def no_layout(monkeypatch):
+    """Pretend the keyboard layout cannot be read."""
+    from keylogger import win32_layout
+
+    monkeypatch.setattr(win32_layout, "base_char", lambda vk: None)
+    monkeypatch.setattr(win32_layout, "shifted_char", lambda vk: None)
+
+
+def test_ctrl_letter_reports_the_letter_not_the_control_code(no_layout):
     assert describe_key(FakeKeyCode("\x03", vk=67)) == (None, "c")
 
 
-def test_ctrl_letter_is_upper_case_when_shift_is_held():
+def test_ctrl_letter_is_upper_case_when_shift_is_held(no_layout):
     assert describe_key(FakeKeyCode("\x03", vk=67), shift_pending=True) == (None, "C")
 
 
-def test_ctrl_digit_reports_the_digit():
+def test_ctrl_digit_reports_the_digit(no_layout):
     assert describe_key(FakeKeyCode("\x00", vk=50)) == (None, "2")
 
 
-def test_control_code_without_a_virtual_key_falls_back_to_the_ctrl_encoding():
+def test_control_code_without_a_virtual_key_falls_back_to_the_ctrl_encoding(no_layout):
     """Control codes 1-26 are the ctrl+letter encoding of A-Z."""
     assert describe_key(FakeKeyCode("\x03", vk=0)) == (None, "c")
 
@@ -210,9 +225,92 @@ def test_control_code_for_a_special_key_resolves_to_its_name():
     assert describe_key(FakeKeyCode("\x09", vk=9)) == ("tab", None)
 
 
-def test_unrecoverable_control_code_is_reported_as_unnamed():
+def test_unrecoverable_control_code_is_reported_as_unnamed(no_layout):
     """An unknown key code is named, never dropped and never written raw."""
     assert describe_key(FakeKeyCode("\x1b", vk=186)) == (None, None)
+
+
+def test_the_layout_character_is_used_in_preference_to_the_ascii_code(monkeypatch):
+    """The layout knows the real character, the ASCII code only guesses.
+
+    On a layout where the US-C position types another letter, the layout
+    is the only source that is right.
+    """
+    from keylogger import win32_layout
+
+    monkeypatch.setattr(
+        win32_layout, "base_char", lambda vk: "v" if vk == 67 else None
+    )
+    assert describe_key(FakeKeyCode("\x03", vk=67)) == (None, "v")
+
+
+def test_punctuation_under_a_modifier_uses_the_layout_character(monkeypatch):
+    """Punctuation has no ASCII virtual-key code, so the layout decides.
+
+    The virtual-key code for a punctuation key is the same physical
+    position on every layout, but the character it produces is not, so
+    the character has to come from the keyboard layout.
+    """
+    from keylogger import win32_layout
+
+    monkeypatch.setattr(
+        win32_layout, "base_char", lambda vk: ";" if vk == 186 else None
+    )
+    assert describe_key(FakeKeyCode("\x1b", vk=186)) == (None, ";")
+
+
+def test_punctuation_under_a_modifier_uses_the_shifted_character(monkeypatch):
+    """With shift held, the shifted character is the one that was typed."""
+    from keylogger import win32_layout
+
+    monkeypatch.setattr(
+        win32_layout, "shifted_char", lambda vk: ":" if vk == 186 else None
+    )
+    assert describe_key(FakeKeyCode("\x1b", vk=186), shift_pending=True) == (None, ":")
+
+
+def test_ctrl_punctuation_prefix_keeps_the_character(monkeypatch):
+    from keylogger import win32_layout
+
+    monkeypatch.setattr(
+        win32_layout, "base_char", lambda vk: "/" if vk == 191 else None
+    )
+    controller, events = make_controller()
+    controller.on_press(FakeKey("ctrl_l"))
+    controller.on_press(FakeKeyCode("\x1b", vk=191))
+    assert len(events) == 1
+    assert events[0].details["key"] == "<CTRL>+/"
+
+
+def test_key_code_without_any_character_uses_the_layout(monkeypatch):
+    """Windows reports a ctrl+punctuation combination with no character.
+
+    The key code carries only a virtual-key code, so the layout is the
+    only source for the character that was typed.
+    """
+    from keylogger import win32_layout
+
+    monkeypatch.setattr(
+        win32_layout, "base_char", lambda vk: ";" if vk == 186 else None
+    )
+    assert describe_key(FakeKeyCode(None, vk=186)) == (None, ";")
+
+
+def test_ctrl_punctuation_without_a_character_is_logged(monkeypatch):
+    from keylogger import win32_layout
+
+    monkeypatch.setattr(
+        win32_layout, "base_char", lambda vk: ";" if vk == 186 else None
+    )
+    controller, events = make_controller()
+    controller.on_press(FakeKey("ctrl_l"))
+    controller.on_press(FakeKeyCode(None, vk=186))
+    assert len(events) == 1
+    assert events[0].details["key"] == "<CTRL>+;"
+
+
+def test_a_key_code_without_a_character_or_a_layout_stays_unnamed(no_layout):
+    assert describe_key(FakeKeyCode(None, vk=186)) == (None, None)
 
 
 def test_ctrl_prefix_keeps_the_letter():

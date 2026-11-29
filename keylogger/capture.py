@@ -50,6 +50,27 @@ def _is_control_char(char: str | None) -> bool:
     return bool(char) and len(char) == 1 and not char.isprintable()
 
 
+def _layout_char(vk: int | None, *, shifted: bool) -> str | None:
+    """Return the character a virtual-key code stands for on the layout.
+
+    The keyboard layout decides what a punctuation key produces -- its
+    virtual-key code is a physical position, not a character -- so the
+    layout is consulted before the ASCII codes are assumed.
+    """
+    if vk is None:
+        return None
+    try:
+        from keylogger import win32_layout
+    except Exception:  # pragma: no cover - the module is always present
+        return None
+    try:
+        if shifted:
+            return win32_layout.shifted_char(vk)
+        return win32_layout.base_char(vk)
+    except Exception:  # pragma: no cover - a layout failure must not stop logging
+        return None
+
+
 def _char_from_vk(vk: int | None) -> str | None:
     """Return the ASCII character a virtual-key code stands for, if any."""
     if vk is None:
@@ -77,7 +98,10 @@ def _recover_control_code(
     if name is not None:
         return name, None
 
-    letter = _char_from_vk(vk)
+    # The layout knows the character for every key, punctuation included.
+    letter = _layout_char(vk, shifted=shift_pending)
+    if letter is None:
+        letter = _char_from_vk(vk)
     if letter is None:
         # Control codes 1-26 are the ctrl+letter encoding of A-Z, which
         # survives even on a backend that reports no virtual-key code.
@@ -97,15 +121,25 @@ def describe_key(key: object, *, shift_pending: bool = False) -> tuple[str | Non
     independent of the pynput version and lets the tests drive it with
     lightweight fakes.
 
-    A control character is resolved back to the character it stands for,
-    because a platform that reports ctrl+letter combinations as control
-    codes would otherwise lose the letter.  ``shift_pending`` reports
-    whether a shift modifier is being held, which decides the case of a
-    recovered letter.
+    A key code can arrive without any character: Windows reports a
+    ctrl+punctuation combination that way.  The keyboard layout still
+    knows what the key produces, so the character is taken from there.
+    A control character is resolved the same way, because a platform
+    that reports ctrl+letter combinations as control codes would
+    otherwise lose the letter.  ``shift_pending`` reports whether a shift
+    modifier is being held, which decides the case of a recovered
+    character.
     """
     char = getattr(key, "char", None)
     if char is None:
-        return getattr(key, "name", None), None
+        name = getattr(key, "name", None)
+        if name is not None:
+            return name, None
+        vk = getattr(key, "vk", None)
+        key_name = _VK_KEY_NAMES.get(vk)
+        if key_name is not None:
+            return key_name, None
+        return None, _layout_char(vk, shifted=shift_pending)
     if not _is_control_char(char):
         return None, char
     return _recover_control_code(key, char, shift_pending=shift_pending)
