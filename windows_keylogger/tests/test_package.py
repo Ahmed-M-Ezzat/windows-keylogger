@@ -67,6 +67,24 @@ def test_build_requires_a_setuptools_that_understands_pep639():
     assert data["build-system"]["requires"] == ["setuptools>=77"]
 
 
+def test_the_build_extra_can_check_the_metadata_the_build_produces():
+    """The checker must understand the metadata version setuptools emits.
+
+    A PEP 639 licence expression makes setuptools write Metadata-Version
+    2.4.  ``twine`` only learned to read 2.4 in its 6.0 release, so an
+    older twine rejects a perfectly good build with "Metadata is missing
+    required fields: Name, Version" — the failure is in the checker, not
+    in the distribution.
+    """
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    twine = next(
+        requirement
+        for requirement in data["project"]["optional-dependencies"]["build"]
+        if requirement.startswith("twine")
+    )
+    assert twine == "twine>=6.0,<8.0"
+
+
 def test_pyproject_points_at_the_repository():
     data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     urls = data["project"]["urls"]
