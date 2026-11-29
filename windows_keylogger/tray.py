@@ -53,9 +53,9 @@ def create_tray_icon(
         pystray.MenuItem("Quit", on_quit),
     )
     return pystray.Icon(
-        "keylogger",
+        "windows-keylogger",
         icon=make_icon_image(active=True),
-        title="Keylogger - capturing",
+        title="Windows Keylogger - capturing",
         menu=menu,
     )
 
@@ -65,7 +65,7 @@ def set_tray_state(icon: object, active: bool) -> None:
     try:
         icon.icon = make_icon_image(active=active)  # type: ignore[attr-defined]
         icon.title = (  # type: ignore[attr-defined]
-            "Keylogger - capturing" if active else "Keylogger - paused"
+            "Windows Keylogger - capturing" if active else "Windows Keylogger - paused"
         )
         icon.update_menu()  # type: ignore[attr-defined]
     except Exception:  # pragma: no cover - a tray failure must not stop capture

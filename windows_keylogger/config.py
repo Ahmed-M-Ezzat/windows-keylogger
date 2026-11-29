@@ -149,6 +149,6 @@ def default_log_dir() -> Path:
     if os.name == "nt":
         local_app_data = os.environ.get("LOCALAPPDATA")
         if local_app_data:
-            return Path(local_app_data) / "Keylogger"
-        return Path.home() / "AppData" / "Local" / "Keylogger"
-    return Path.home() / ".local" / "share" / "keylogger"
+            return Path(local_app_data) / "WindowsKeylogger"
+        return Path.home() / "AppData" / "Local" / "WindowsKeylogger"
+    return Path.home() / ".local" / "share" / "windows-keylogger"

@@ -1,6 +1,8 @@
 """Tests for configuration loading, validation, and default resolution."""
 
 import json
+import os
+from pathlib import Path
 
 import pytest
 
@@ -89,3 +91,19 @@ def test_resolved_log_file_uses_configured_path(tmp_path):
 def test_resolved_log_file_defaults_to_platform_location():
     resolved = Config().resolved_log_file()
     assert resolved.name == "keylog.log"
+
+
+def test_default_log_dir_is_named_for_the_project(monkeypatch, tmp_path):
+    from windows_keylogger.config import default_log_dir
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(os, "name", "nt")
+    assert default_log_dir() == tmp_path / "WindowsKeylogger"
+
+
+def test_default_log_dir_on_posix_is_named_for_the_project(monkeypatch, tmp_path):
+    from windows_keylogger.config import default_log_dir
+
+    monkeypatch.setattr(os, "name", "posix")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    assert default_log_dir() == tmp_path / ".local" / "share" / "windows-keylogger"
