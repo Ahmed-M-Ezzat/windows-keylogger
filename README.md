@@ -1,9 +1,10 @@
-# Keylogger
+# Windows Keylogger
 
-A consent-based keyboard and mouse activity recorder for **authorized and
-educational use**. It writes every key stroke and mouse click to a local text
-file, runs in the background behind a system-tray icon, and ships with no
-network code of any kind.
+A consent-based keyboard and mouse activity recorder for Windows, for
+**authorized and educational use**, written to be **read** rather than hidden. It
+records key strokes and clicks to a local file,
+shows a system-tray icon for as long as it runs, and contains **no network code
+of any kind**. It exists to teach how global input hooks work — not to spy.
 
 ---
 
@@ -42,36 +43,61 @@ does not support — see [SECURITY.md](SECURITY.md).
 - No process hiding, no process-name spoofing, no autorun stealth.
 - No admin rights required — and none should ever be.
 
+## Requirements
+
+- **Windows 10 or 11.**
+- **Python 3.11 or newer.**
+- About **40 MB** of free disk for the dependencies.
+
+No compiler, no driver, and no administrator rights are needed.
+
 ## Install
 
-Python 3.11 or newer.
-
 ```bash
-git clone <this-repository>
-cd keylogger
+git clone https://github.com/Ahmed-M-Ezzat/windows-keylogger.git
+cd windows-keylogger
 python -m pip install -e .
 ```
 
-Or, without installing:
+> **This project is not published on PyPI.** The name is deliberately left
+> unclaimed so that it stays available for the author to publish under their
+> own terms later. Install it from a clone, as above.
+
+If you only want to run the tool without the console script, install the
+runtime dependencies alone:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-> **This project is not published on PyPI.** Unrelated packages already own
-> the name `keylogger` there. Install it from a clone, as above.
+## Quick start
+
+Three commands, in order. Copy them verbatim.
+
+1. **See it work without writing anything.** `--dry-run` prints the events it
+   would record and creates no log file:
+
+   ```bash
+   windows-keylogger --dry-run --duration 10
+   ```
+
+2. **Record to the default log file** (`%LOCALAPPDATA%\WindowsKeylogger\keylog.log`):
+
+   ```bash
+   windows-keylogger
+   ```
+
+3. **Record for a minute to a file you choose, in JSON Lines**:
+
+   ```bash
+   windows-keylogger --log-file ./session.log --format jsonl --duration 60
+   ```
+
+A **system-tray icon** appears while the tool runs. It is the indicator of
+running state: blue means capturing, grey means paused. The icon is never
+suppressed.
 
 ## Usage
-
-```bash
-python -m keylogger
-```
-
-Or, once installed, via the console script:
-
-```bash
-keylogger-monitor
-```
 
 | Flag | Meaning |
 | --- | --- |
@@ -95,7 +121,7 @@ or the system tray was unavailable, `130` interrupted.
 Two ways to run with no console window:
 
 ```bash
-pythonw -m keylogger
+pythonw -m windows_keylogger
 ```
 
 …or double-click **`run_background.pyw`** in Explorer.
@@ -109,14 +135,6 @@ The tray menu offers **Pause/Resume**, **Open log file**, **Open log folder**
 and **Quit**. The global hotkey `Ctrl+Alt+K` toggles pause/resume; if the
 combination is already owned by another application, the tool warns and
 carries on without it.
-
-### Trying it safely
-
-`--dry-run` prints what would be logged and writes nothing:
-
-```bash
-python -m keylogger --dry-run --duration 10
-```
 
 ## Log format
 
@@ -170,13 +188,91 @@ See [`config.example.json`](config.example.json).
 
 ### Where the log goes
 
-- Windows: `%LOCALAPPDATA%\Keylogger\keylog.log`
-- Elsewhere: `~/.local/share/keylogger/keylog.log`
+- Windows: `%LOCALAPPDATA%\WindowsKeylogger\keylog.log`
+- Elsewhere: `~/.local/share/windows-keylogger/keylog.log`
 
 The log is rotated by size: when a write would push the file past
 `max_bytes`, the current file becomes `keylog.log.1`, existing backups shift
 down, and a fresh empty log is started. `.1` is always the most recent
 backup.
+
+## How the code works
+
+The project is seven small modules, each with one responsibility. Read them
+in this order and you will understand the whole recorder.
+
+### `capture.py` — from pynput events to log events
+
+This is where `pynput` is turned into the project's own `Event` objects.
+pynput delivers keyboard and mouse events on separate listener threads, so
+the adapters are duck-typed: the tests fake pynput instead of installing it,
+which is why the suite needs no display and no input device.
+
+*Try this:* open `windows_keylogger/tests/test_capture.py`, find the fake key
+object, and add a key of your own — the log token it produces is whatever
+`describe_key` returns.
+
+### `events.py` — modifier state and the key token
+
+This module holds the state machine for held modifiers and renders the token
+you see in the log. The canonical modifier order is **CTRL, SHIFT, ALT, CMD**,
+so `<CTRL>+<SHIFT>+a` always reads the same way. A modifier tapped and
+released alone produces nothing, and one held longer than two seconds
+expires so it cannot leak into a later keystroke.
+
+*Try this:* press Ctrl+Alt+Shift+K and predict the token before running the
+tool. Then check the log and see whether you were right.
+
+### `win32_layout.py` — what the key really means
+
+Windows reports `Ctrl+letter` as the C0 control code (the same byte as
+`Ctrl+C` sends to a terminal) and reports `Ctrl+punctuation` with no
+character at all. So the raw key code is not enough: the module asks the
+active keyboard layout through `MapVirtualKeyExW` and `ToUnicodeEx` what the
+key actually produces, and recovers the character your layout maps it to.
+
+*Try this:* run the tool on a non-US layout and press the key that types `;`.
+The log shows the character your layout produces, not the US-layout one.
+
+### `writer.py` — thread-safe appends with rotation
+
+Every write is guarded by a lock, because the keyboard and mouse listeners
+are separate threads. Rotation happens *before* the write that would push
+the file past `max_bytes`, so a single event never straddles two files. On
+POSIX the log is opened owner-only, because it holds everything typed on the
+machine.
+
+*Try this:* set `max_bytes` to `1024` in a configuration file and watch the
+`.1` file appear beside the log.
+
+### `tray.py` — the mandatory indicator
+
+The tray icon is the tool's visible indicator of running state, and it is
+never suppressed. `set_tray_state` swaps the image and the tooltip between
+"capturing" and "paused", and every failure in it is swallowed — a tray
+problem must never stop the capture.
+
+*Try this:* read `set_tray_state` and predict the tooltip after a pause.
+
+### `config.py` — every value is validated
+
+Every configuration value is checked when the file is read. An invalid value
+is an **error**, never a silent fallback: a keylogger that quietly ignores a
+bad `log_file` is worse than one that refuses to start. The error names the
+offending value so you can see what to fix.
+
+*Try this:* write `{"max_bytes": 0}` into a configuration file and read the
+error message.
+
+### `cli.py` — wiring the modules together
+
+The CLI parses the arguments, loads the configuration, builds the writer, the
+capture controller and the tray icon, and connects them. The tray and the
+capture controller are *injected*, which is what makes the whole wiring
+testable headless — the tests pass fakes where the real objects would go.
+
+*Try this:* run `windows-keylogger --dry-run --duration 1` and read the
+`START` and `STOP` lines around the events.
 
 ## How to detect this tool
 
@@ -184,28 +280,62 @@ This section exists so you can write your own detection — and so you know
 exactly what this project exposes. It ships no evasion, so every one of
 these artifacts is present while it runs:
 
-- A **system-tray icon** titled "Keylogger - capturing" (blue) or
-  "Keylogger - paused" (grey).
-- A **running process** — `python.exe keylogger` for a console run, or
-  `pythonw.exe` for a background run, with the script path on the command
-  line.
-- A **log file** and its rotated backups at the configured path.
+- A **system-tray icon** titled "Windows Keylogger - capturing" (blue) or
+  "Windows Keylogger - paused" (grey).
+- A **running process** — `python.exe -m windows_keylogger` for a console
+  run, or `pythonw.exe` for a background run, with the script path on the
+  command line.
+- A **log file** and its rotated backups at
+  `%LOCALAPPDATA%\WindowsKeylogger\keylog.log`.
 - A **global hotkey registration** for `Ctrl+Alt+K`.
 - **A `.pyw` launcher** if the operator used `run_background.pyw`.
 
 Any of these is enough to notice it. A detection that checks the process
-command line for `keylogger`, or the presence of the log file, will catch it
-immediately.
+command line for `windows_keylogger`, or the presence of the log file, will
+catch it immediately.
 
-## Development
+## Troubleshooting
+
+| Symptom | What it means |
+| --- | --- |
+| The tray icon does not appear | The run exited with code `2`. The console prints the reason — usually no interactive desktop session. |
+| The log file is empty | The tool is paused: the tray icon is grey. Use the tray menu or `Ctrl+Alt+K` to resume. |
+| `ModuleNotFoundError: No module named 'pynput'` | The dependencies are not installed. Run `python -m pip install -e .` in the project directory. |
+| The hotkey does not work | Another application already owns `Ctrl+Alt+K`. The tool warns and carries on without it. |
+| The log file is locked | The tool reports the write failure on stderr and keeps running. Close whatever else has the file open. |
+
+## Legal and safety
+
+- **Consent is not optional.** The people using the machine must be told that
+  input is being recorded.
+- **Recording input is restricted in many jurisdictions**, sometimes
+  regardless of consent. Know your local law before you run this anywhere.
+- **The log file is a secret of the highest sensitivity.** It contains every
+  password typed on the machine. Keep it out of version control, out of
+  shared folders, and off any machine you do not control.
+- **No concealment.** This tool does not hide, and adding concealment would
+  turn an educational project into spyware. Requests for it are declined —
+  see [SECURITY.md](SECURITY.md).
+
+## Contributing
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pytest keylogger/tests -v
+python -m pip install -e ".[dev,lint]"
+python -m pytest windows_keylogger/tests -v
+ruff check .
 ```
 
 The test suite runs headless: it needs no display, no input device, and no
-system tray.
+system tray. Please keep it that way.
+
+The house rules are not preferences — read
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. In short:
+tests first, no new runtime dependency without a reason, no networking code,
+and **no concealment features** — no process hiding, no process-name
+spoofing, no antivirus evasion, and no way to suppress the tray icon.
+
+Security problems go to the private advisory form in
+[SECURITY.md](SECURITY.md), not to a public issue.
 
 ## License
 

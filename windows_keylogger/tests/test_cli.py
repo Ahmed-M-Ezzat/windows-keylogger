@@ -238,3 +238,15 @@ def test_main_reports_a_failing_log_sink(tmp_path, fakes, capsys, monkeypatch):
     captured = capsys.readouterr()
     assert "disk is full" in captured.err
     assert status != 0
+
+
+def test_the_documented_quickstart_exits_zero(fakes, capsys):
+    """The README's first command must work for a peer copying it."""
+    tray_factory, controller_factory, _, _ = fakes
+    status = main(
+        ["--dry-run", "--duration", "1"],
+        tray_factory=tray_factory,
+        controller_factory=controller_factory,
+    )
+    assert status == 0
+    assert "KEY" in capsys.readouterr().out

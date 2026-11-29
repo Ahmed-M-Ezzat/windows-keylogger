@@ -73,3 +73,27 @@ def test_readme_documents_the_absence_of_network_and_concealment_features():
 
 def test_readme_documents_how_to_detect_the_tool():
     assert "How to detect this tool" in README
+
+
+def test_readme_documents_the_new_names():
+    assert "windows-keylogger" in README
+    assert "windows_keylogger" in README
+    assert "Windows Keylogger" in README
+
+
+def test_readme_explains_how_the_code_works():
+    assert "How the code works" in README
+    for module in (
+        "capture.py",
+        "events.py",
+        "win32_layout.py",
+        "writer.py",
+        "tray.py",
+        "config.py",
+        "cli.py",
+    ):
+        assert module in README
+
+
+def test_readme_documents_the_version_flag():
+    assert "--version" in README
