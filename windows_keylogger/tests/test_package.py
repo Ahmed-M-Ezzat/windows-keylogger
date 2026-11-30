@@ -32,6 +32,20 @@ def test_pyproject_declares_console_script():
     )
 
 
+def test_pyproject_ships_the_background_launcher():
+    """The launcher must reach the installed environment, not just the clone.
+
+    ``setuptools`` ``package-data`` can only carry files *inside* a package
+    directory, and the launcher deliberately lives at the repository root,
+    so ``script-files`` is the only mechanism that ships it. The wheel
+    carries it as ``<dist>.data/scripts/run_background.pyw`` and pip
+    installs it into the environment's ``Scripts/`` directory.
+    """
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["tool"]["setuptools"]["script-files"] == ["run_background.pyw"]
+    assert (PROJECT_ROOT / "run_background.pyw").is_file()
+
+
 def test_the_version_is_declared_only_once():
     """The version lives in the package; pyproject reads it from there."""
     data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
