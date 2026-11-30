@@ -81,18 +81,40 @@ def test_readme_documents_the_new_names():
     assert "Windows Keylogger" in README
 
 
+def runtime_modules():
+    """Return the package's runtime modules, tests excluded."""
+    package = PROJECT_ROOT / "windows_keylogger"
+    return sorted(
+        path.name
+        for path in package.glob("*.py")
+        if path.name not in {"__init__.py", "__main__.py"}
+    )
+
+
+def test_readme_states_the_right_module_count():
+    """The README's module count must match the package."""
+    package = PROJECT_ROOT / "windows_keylogger"
+    modules = sorted(path.name for path in package.glob("*.py"))
+    assert len(modules) == 11
+    assert "eleven small modules" in README_FLAT
+
+
+def test_readme_documents_every_runtime_module():
+    """A new module cannot be added without being documented.
+
+    The README promises that reading its modules in order explains the
+    whole recorder. That promise is only true while the module list is
+    complete — `hotkey.py` and `icon.py` were live runtime modules the
+    README never mentioned.
+    """
+    modules = runtime_modules()
+    assert modules
+    for module in modules:
+        assert module in README, f"{module} is not documented in the README"
+
+
 def test_readme_explains_how_the_code_works():
     assert "How the code works" in README
-    for module in (
-        "capture.py",
-        "events.py",
-        "win32_layout.py",
-        "writer.py",
-        "tray.py",
-        "config.py",
-        "cli.py",
-    ):
-        assert module in README
 
 
 def test_readme_documents_the_version_flag():

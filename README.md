@@ -47,7 +47,7 @@ does not support — see [SECURITY.md](SECURITY.md).
 
 - **Windows 10 or 11.**
 - **Python 3.11 or newer.**
-- About **40 MB** of free disk for the dependencies.
+- About **20 MB** of free disk for the dependencies.
 
 No compiler, no driver, and no administrator rights are needed.
 
@@ -69,6 +69,11 @@ runtime dependencies alone:
 ```bash
 python -m pip install -r requirements.txt
 ```
+
+This installs the dependencies but **not** the package, so there is no
+`windows-keylogger` command. `python -m windows_keylogger` still works, but
+only from the repository root — the module is found through the package
+directory next to you, not through an installed distribution.
 
 ## Quick start
 
@@ -124,7 +129,7 @@ Two ways to run with no console window:
 pythonw -m windows_keylogger
 ```
 
-…or double-click **`run_background.pyw`** in Explorer.
+…or double-click **`run_background.pyw`** in the repository root, in Explorer.
 
 In both cases the tray icon is what tells you recording is happening:
 
@@ -198,8 +203,10 @@ backup.
 
 ## How the code works
 
-The project is seven small modules, each with one responsibility. Read them
-in this order and you will understand the whole recorder.
+The project is eleven small modules, each with one responsibility. Nine of
+them carry the recorder's logic and are described below; `__init__.py` and
+`__main__.py` are the package's entry points. Read the nine in this order
+and you will understand the whole recorder.
 
 ### `capture.py` — from pynput events to log events
 
@@ -254,6 +261,30 @@ problem must never stop the capture.
 
 *Try this:* read `set_tray_state` and predict the tooltip after a pause.
 
+### `hotkey.py` — the global pause toggle
+
+This module binds the global hotkey — `Ctrl+Alt+K` by default — that toggles
+pause and resume from anywhere, without focusing the tray icon. Binding a
+hotkey can fail, because another application may already own that
+combination, and a failure here **downgrades to "no hotkey"** rather than
+preventing the tool from starting: the recorder keeps running and says so in
+the log. The `pynput` import happens inside `start`, not at module level, so
+importing this module stays cheap and headless.
+
+*Try this:* read `cli.py` where `HotkeyController.start()` is called, and
+trace what happens when it returns `False` — the recorder must still start.
+
+### `icon.py` — the tray icon image, drawn at runtime
+
+The tray icon is drawn in code rather than shipped as a PNG. That keeps the
+repository free of binary assets, and it makes the two visual states
+trivially consistent: the same circle is drawn in blue while capture is
+active and in grey while it is paused. The two colours are named constants
+(`ACTIVE_COLOR`, `PAUSED_COLOR`), so the two states cannot drift apart.
+
+*Try this:* call `make_icon_image(active=True)` and `make_icon_image(active=False)`
+and compare the two colours.
+
 ### `config.py` — every value is validated
 
 Every configuration value is checked when the file is read. An invalid value
@@ -288,7 +319,9 @@ these artifacts is present while it runs:
 - A **log file** and its rotated backups at
   `%LOCALAPPDATA%\WindowsKeylogger\keylog.log`.
 - A **global hotkey registration** for `Ctrl+Alt+K`.
-- **A `.pyw` launcher** if the operator used `run_background.pyw`.
+- **A `.pyw` launcher** if the operator used `run_background.pyw` — in the
+  repository root when running from a clone, or in the Python environment's
+  `Scripts` directory when the package was pip-installed.
 
 Any of these is enough to notice it. A detection that checks the process
 command line for `windows_keylogger`, or the presence of the log file, will
