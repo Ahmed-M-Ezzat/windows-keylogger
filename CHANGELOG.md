@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Moved `run_background.pyw` to the repository root. Inside the package
+  directory the launcher could not import the package — Python puts the
+  script's own directory on `sys.path[0]` — so a double-click worked only
+  because the package happened to be pip-installed.
+- Corrected the README's module count (seven → eleven) and documented the
+  two runtime modules it never mentioned, `hotkey.py` and `icon.py`.
+- Corrected the README's dependency-size claim (40 MB → 20 MB, measured at
+  16.4 MB) and stated that the requirements-only install path does not
+  install the package, so `python -m windows_keylogger` works only from the
+  repository root.
+
+### Added
+
+- The launcher is now shipped in the wheel through setuptools
+  `script-files`, so an installed copy is no longer missing the file the
+  README points at.
+- The `Programming Language :: Python :: 3.14` classifier.
+
 ## [1.0.2] - 2026-11-30
 
 ### Fixed

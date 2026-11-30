@@ -133,6 +133,17 @@ def test_pyproject_points_at_the_repository():
     assert urls["Issues"] == "https://github.com/Ahmed-M-Ezzat/windows-keylogger/issues"
 
 
+def test_pyproject_declares_the_python_version_it_is_tested_against():
+    """The classifiers must name every supported Python version.
+
+    The project is tested against Python 3.14, so the metadata says so.
+    """
+    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    classifiers = data["project"]["classifiers"]
+    for minor in (11, 12, 13, 14):
+        assert f"Programming Language :: Python :: 3.{minor}" in classifiers
+
+
 def test_pyproject_declares_runtime_dependencies():
     data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert data["project"]["dependencies"] == [
