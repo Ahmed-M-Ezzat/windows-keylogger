@@ -48,6 +48,16 @@ def first_party_modules():
     ]
 
 
+def test_the_launcher_is_inside_the_repository():
+    """The scan resolves paths relative to the repository root.
+
+    ``relative_to`` raises on a path outside it, so a launcher that had
+    escaped the repository would crash the scan instead of being checked.
+    """
+    for path in first_party_modules():
+        assert path.is_relative_to(PROJECT_ROOT)
+
+
 def parse_source(source: str, filename: str = "<source>") -> set[str]:
     """Return the top-level module names a chunk of source imports."""
     tree = ast.parse(source, filename=filename)

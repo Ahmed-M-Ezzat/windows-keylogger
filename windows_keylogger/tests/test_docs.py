@@ -91,12 +91,42 @@ def runtime_modules():
     )
 
 
+#: The number words the README may use for the module count.
+NUMBER_WORDS = {
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    "twenty": 20,
+}
+
+
 def test_readme_states_the_right_module_count():
-    """The README's module count must match the package."""
+    """The README's module count must match the package.
+
+    The count is derived from the package rather than pinned to a literal,
+    so adding a module requires one edit — the README — rather than a
+    coordinated edit of the README and this test.
+    """
     package = PROJECT_ROOT / "windows_keylogger"
-    modules = sorted(path.name for path in package.glob("*.py"))
-    assert len(modules) == 11
-    assert "eleven small modules" in README_FLAT
+    count = len(list(package.glob("*.py")))
+    assert count >= 1
+    stated = {
+        value
+        for word, value in NUMBER_WORDS.items()
+        if f"{word} small modules" in README_FLAT
+    }
+    assert stated == {count}, (
+        f"the README states {sorted(stated)} modules, but the package has {count}"
+    )
 
 
 def test_readme_documents_every_runtime_module():
@@ -106,11 +136,16 @@ def test_readme_documents_every_runtime_module():
     whole recorder. That promise is only true while the module list is
     complete — `hotkey.py` and `icon.py` were live runtime modules the
     README never mentioned.
+
+    Each module must have its own ``### `module.py``` subsection, not
+    merely be named somewhere: a passing mention in unrelated prose is
+    not the documentation the README promises.
     """
     modules = runtime_modules()
     assert modules
     for module in modules:
-        assert module in README, f"{module} is not documented in the README"
+        heading = f"### `{module}`"
+        assert heading in README, f"{module} has no section in the README"
 
 
 def test_readme_explains_how_the_code_works():

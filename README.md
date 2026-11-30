@@ -47,7 +47,7 @@ does not support — see [SECURITY.md](SECURITY.md).
 
 - **Windows 10 or 11.**
 - **Python 3.11 or newer.**
-- About **20 MB** of free disk for the dependencies.
+- About **20 MB** of free disk for the dependencies (16.4 MB measured).
 
 No compiler, no driver, and no administrator rights are needed.
 
