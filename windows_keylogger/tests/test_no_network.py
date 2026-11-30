@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 FORBIDDEN_MODULES = {
     "socket",
@@ -27,12 +28,22 @@ FORBIDDEN_MODULES = {
 
 
 def first_party_modules():
-    """Return every first-party module in the package, tests excluded."""
-    candidates = list(PACKAGE_ROOT.rglob("*.py")) + list(PACKAGE_ROOT.rglob("*.pyw"))
+    """Return every first-party module, tests excluded.
+
+    The scan covers the package *and* the launcher at the repository root:
+    the launcher lives outside the package directory, but it is first-party
+    code and must keep the same no-network guarantee.
+    """
+    candidates = (
+        list(PACKAGE_ROOT.rglob("*.py"))
+        + list(PACKAGE_ROOT.rglob("*.pyw"))
+        + [PROJECT_ROOT / "run_background.pyw"]
+    )
     return [
         path
         for path in candidates
-        if "tests" not in path.relative_to(PACKAGE_ROOT).parts
+        if path.is_file()
+        and "tests" not in path.relative_to(PROJECT_ROOT).parts
         and "__pycache__" not in path.parts
     ]
 
@@ -58,6 +69,15 @@ def imported_modules(path: Path) -> set[str]:
 def test_the_package_is_not_empty():
     """Guard against the scan silently finding nothing to check."""
     assert len(first_party_modules()) >= 8
+
+
+def test_the_root_launcher_is_scanned_for_network_code():
+    """The launcher lives outside the package, but is still first-party.
+
+    It must not silently drop out of the no-network scan.
+    """
+    launcher = PROJECT_ROOT / "run_background.pyw"
+    assert launcher in first_party_modules()
 
 
 def test_the_scanner_detects_a_forbidden_import():

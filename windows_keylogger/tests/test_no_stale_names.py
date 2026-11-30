@@ -99,7 +99,18 @@ def test_no_file_still_uses_the_old_package_name():
 
 
 def test_the_background_launcher_imports_the_renamed_package():
-    launcher = (PROJECT_ROOT / "windows_keylogger" / "run_background.pyw").read_text(
-        encoding="utf-8"
-    )
+    launcher = (PROJECT_ROOT / "run_background.pyw").read_text(encoding="utf-8")
     assert "from windows_keylogger.cli import main" in launcher
+
+
+def test_the_background_launcher_lives_at_the_repository_root():
+    """A launcher inside the package cannot import the package.
+
+    Python puts the *script's own directory* on ``sys.path[0]``, so a
+    launcher inside ``windows_keylogger/`` resolves ``import
+    windows_keylogger`` against a directory that contains no such package.
+    It works today only because the package happens to be pip-installed.
+    At the repository root, ``sys.path[0]`` holds the package directory.
+    """
+    assert (PROJECT_ROOT / "run_background.pyw").is_file()
+    assert not (PROJECT_ROOT / "windows_keylogger" / "run_background.pyw").exists()
