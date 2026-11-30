@@ -46,6 +46,33 @@ def test_pyproject_ships_the_background_launcher():
     assert (PROJECT_ROOT / "run_background.pyw").is_file()
 
 
+def test_the_launcher_is_placed_where_a_double_click_works():
+    """The launcher must live at the repository root, and nowhere else.
+
+    Python puts the *script's own directory* on ``sys.path[0]``. A launcher
+    inside ``windows_keylogger/`` therefore resolves
+    ``import windows_keylogger`` against a directory that contains no such
+    package, and fails with ``ModuleNotFoundError`` unless the package
+    happens to be pip-installed — an accident, not a design.
+
+    Running the launcher from an unrelated working directory exercises that
+    path resolution directly: ``sys.path[0]`` is the launcher's own
+    directory, so it must find the package sitting next to it.
+    """
+    launcher = PROJECT_ROOT / "run_background.pyw"
+    assert launcher.is_file()
+    assert not (PROJECT_ROOT / "windows_keylogger" / "run_background.pyw").exists()
+
+    result = subprocess.run(
+        [sys.executable, str(launcher), "--version"],
+        capture_output=True,
+        text=True,
+        cwd=PROJECT_ROOT.parent,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "windows-keylogger" in result.stdout
+
+
 def test_the_version_is_declared_only_once():
     """The version lives in the package; pyproject reads it from there."""
     data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
